@@ -229,9 +229,6 @@
                 "$ref": "#/definitions/accounts_connections_childResource"
               },
               {
-                "$ref": "#/definitions/accounts_costControls_childResource"
-              },
-              {
                 "$ref": "#/definitions/accounts_defenderForAISettings_childResource"
               },
               {
@@ -645,53 +642,6 @@
         "type": {
           "enum": [
             "Microsoft.CognitiveServices/accounts/connections"
-          ],
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "properties",
-        "apiVersion",
-        "type"
-      ],
-      "type": "object"
-    },
-    "accounts_costControls": {
-      "description": "Microsoft.CognitiveServices/accounts/costControls",
-      "properties": {
-        "apiVersion": {
-          "enum": [
-            "2026-09-15-preview"
-          ],
-          "type": "string"
-        },
-        "name": {
-          "description": "The resource name",
-          "oneOf": [
-            {
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$",
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "properties": {
-          "description": "The resource-specific properties for this resource.",
-          "oneOf": [
-            {
-              "$ref": "#/definitions/CostControlProperties"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "type": {
-          "enum": [
-            "Microsoft.CognitiveServices/accounts/costControls"
           ],
           "type": "string"
         }
@@ -2275,31 +2225,6 @@
             }
           ]
         },
-        "costControlConnections": {
-          "description": "The account-level connections used to publish cost control telemetry and events. Application Insights is optional for attachment, accounting, and enforcement and can be configured later. Event Grid must be configured before attaching a cost control with an alert threshold.",
-          "oneOf": [
-            {
-              "$ref": "#/definitions/CostControlConnections"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "costControlIds": {
-          "description": "The full resource IDs of cost controls directly attached to this account.\nAt the moment the service only supports a single cost control. This will be expanded in future API versions.",
-          "oneOf": [
-            {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
         "customSubDomainName": {
           "description": "Optional subdomain name used for token-based authentication.",
           "type": "string"
@@ -2441,6 +2366,20 @@
           "oneOf": [
             {
               "type": "boolean"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "trustedCertificateSources": {
+          "description": "Private CA trust sources for supported features in an AIServices account with allowProjectManagement enabled. Supports one Azure Key Vault source containing version-pinned references to secrets with PEM-encoded CA certificates or certificate bundles. On PUT or PATCH, a non-null array replaces the complete configuration, so include all references to retain. Omit this property or send null to preserve the existing configuration; send an empty array to clear it.",
+          "oneOf": [
+            {
+              "items": {
+                "$ref": "#/definitions/TrustedCertificateSource"
+              },
+              "type": "array"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -3486,6 +3425,43 @@
       },
       "type": "object"
     },
+    "CertificateBundleReference": {
+      "properties": {
+        "secretName": {
+          "description": "Name of the Key Vault secret containing the CA certificate or certificate bundle.",
+          "oneOf": [
+            {
+              "maxLength": 127,
+              "minLength": 1,
+              "pattern": "^[0-9a-zA-Z-]{1,127}$",
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "secretVersion": {
+          "description": "Required, pinned version of the Key Vault secret. Newer secret versions are not followed automatically. To rotate a bundle, update this value and resubmit the complete account trust configuration.",
+          "oneOf": [
+            {
+              "maxLength": 127,
+              "minLength": 1,
+              "pattern": "^[0-9a-zA-Z-]{1,127}$",
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        }
+      },
+      "required": [
+        "secretName",
+        "secretVersion"
+      ],
+      "type": "object"
+    },
     "ChannelsBuiltInAuthorizationPolicy": {
       "properties": {
         "type": {
@@ -4377,312 +4353,6 @@
       ],
       "type": "object"
     },
-    "CostControlConnections": {
-      "properties": {
-        "appInsightsConnectionId": {
-          "description": "Gets or sets the full resource ID of the optional Application Insights connection.",
-          "type": "string"
-        },
-        "eventGridConnectionId": {
-          "description": "The full resource ID of the Event Grid connection used for cost control alerts. This connection must be configured when an attached cost control contains an alert threshold action and cannot be removed while such an action remains attached.",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "CostControlDimension": {
-      "properties": {
-        "type": {
-          "description": "The kind of request dimension.",
-          "oneOf": [
-            {
-              "enum": [
-                "Agent",
-                "Identity",
-                "Session",
-                "Project",
-                "Account",
-                "Custom"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        }
-      },
-      "required": [
-        "type"
-      ],
-      "type": "object"
-    },
-    "CostControlMatch": {
-      "properties": {
-        "agentResourceIds": {
-          "description": "Agent resource IDs use /subscriptions/{subscription_guid}/accounts/{account-name}/project/{project-name}/agent/{agent_name}.",
-          "oneOf": [
-            {
-              "items": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "identityObjectIds": {
-          "description": "The authenticated principal object IDs to match.",
-          "oneOf": [
-            {
-              "items": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "projectIds": {
-          "description": "The Foundry project resource IDs to match.",
-          "oneOf": [
-            {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "sessionIds": {
-          "description": "The Foundry session IDs to match.",
-          "oneOf": [
-            {
-              "items": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "CostControlProperties": {
-      "properties": {
-        "displayName": {
-          "description": "An optional human-readable name for the cost control.",
-          "oneOf": [
-            {
-              "maxLength": 128,
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "rules": {
-          "description": "The rules enforced by the cost control.",
-          "oneOf": [
-            {
-              "items": {
-                "$ref": "#/definitions/CostControlRule"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        }
-      },
-      "required": [
-        "rules"
-      ],
-      "type": "object"
-    },
-    "CostControlRule": {
-      "properties": {
-        "amount": {
-          "description": "The maximum consumption allowed by this rule, expressed in the selected unit.",
-          "oneOf": [
-            {
-              "type": "integer"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "counterKey": {
-          "description": "Gets or sets the single built-in dimension used to partition consumption.\nCustom dimensions are retained only for legacy reads and metadata-only updates.\nLegacy singleton arrays are accepted on read; serialization always emits an object.\nTo track another field, create another rule.",
-          "oneOf": [
-            {
-              "$ref": "#/definitions/CostControlDimension"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "match": {
-          "description": "Gets or sets optional match arrays keyed by `agentResourceIds`, `identityObjectIds`,\n`sessionIds`, or `projectIds`. Each array contains 1 to 20 non-empty values.\nAgent resource IDs use /subscriptions/{subscription_guid}/accounts/{account-name}/project/{project-name}/agent/{agent_name}.\nLegacy dotted identity, session, and project keys remain accepted, but cannot be combined with their canonical key.",
-          "oneOf": [
-            {
-              "$ref": "#/definitions/CostControlMatch"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "name": {
-          "description": "The stable rule identifier, unique within the cost control without regard to case.",
-          "oneOf": [
-            {
-              "maxLength": 64,
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$",
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "period": {
-          "description": "Gets or sets the calendar-aligned UTC renewal period. Authored rules support Day, Week, or Month.\nThis field is required for recurring rules and must be omitted for non-recurring rules.\nLegacy stored minute, hour, and year periods are preserved when reading definitions.",
-          "oneOf": [
-            {
-              "enum": [
-                "Minute",
-                "Hour",
-                "Day",
-                "Week",
-                "Month",
-                "Year"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "recurring": {
-          "description": "Whether the cost control renews. The default is true.",
-          "oneOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "thresholds": {
-          "description": "Gets or sets optional thresholds. Omitted or empty thresholds track usage without explicit actions.\nAuthored thresholds must explicitly specify Alert or Block; Audit is retained for legacy reads.",
-          "oneOf": [
-            {
-              "items": {
-                "$ref": "#/definitions/CostControlThreshold"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "unit": {
-          "description": "The unit used for the cost control amount and absolute thresholds.",
-          "oneOf": [
-            {
-              "enum": [
-                "Usd"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        }
-      },
-      "required": [
-        "amount",
-        "counterKey",
-        "name",
-        "unit"
-      ],
-      "type": "object"
-    },
-    "CostControlThreshold": {
-      "properties": {
-        "action": {
-          "description": "Gets or sets the threshold action. Authored thresholds must explicitly specify Alert or Block.\nLegacy stored definitions with omitted actions continue to read as Audit.",
-          "oneOf": [
-            {
-              "enum": [
-                "Audit",
-                "Alert",
-                "Block"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "type": {
-          "description": "How the threshold value is interpreted.",
-          "oneOf": [
-            {
-              "enum": [
-                "Percentage",
-                "Absolute"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "value": {
-          "description": "Gets or sets the threshold value. Legacy Audit definitions retain their stored values;\nnew thresholds support only Alert or Block.",
-          "oneOf": [
-            {
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        }
-      },
-      "required": [
-        "action",
-        "type",
-        "value"
-      ],
-      "type": "object"
-    },
     "CustomBlocklistConfig": {
       "properties": {
         "blocking": {
@@ -4863,20 +4533,6 @@
         "contextCacheContainerId": {
           "description": "The resource ID of the context cache container associated with this deployment.",
           "type": "string"
-        },
-        "costControlIds": {
-          "description": "The full resource IDs of cost controls directly attached to this deployment.\nAt the moment the service only supports a single cost control. This will be expanded in future API versions.",
-          "oneOf": [
-            {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
         },
         "currentCapacity": {
           "description": "The current capacity.",
@@ -6268,6 +5924,17 @@
         "displayName": {
           "description": "The display name of the Cognitive Services Project.",
           "type": "string"
+        },
+        "toolControls": {
+          "description": "The project-level tool access policy. Omitting this property in a PUT request clears the policy. In PATCH requests, omission preserves the policy and an explicit null clears it. Responses omit this property when no policy is configured.",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/ToolControls"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
         }
       },
       "type": "object"
@@ -8026,6 +7693,97 @@
       },
       "type": "object"
     },
+    "ToolControlEntry": {
+      "properties": {
+        "connectorId": {
+          "description": "The opaque MCP connector catalog identifier, not an Azure resource ID. Applies only to type mcp and cannot be specified together with serverUrl.",
+          "type": "string"
+        },
+        "serverUrl": {
+          "description": "The absolute HTTPS URL or URL pattern of an MCP server, stored as a string to support wildcards. The entire URL may contain at most one literal '*' across its hostname, path, query, and fragment. Supported patterns include https://*.contoso.com/mcp, https://contoso.com/mcp/*, https://contoso.com/mcp?tenant=*, and https://contoso.com/mcp#*. A hostname wildcard must be the leftmost label. The URL must not contain user information. Applies only to type mcp and cannot be specified together with connectorId.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The canonical tool type. For type mcp, exactly one of serverUrl or connectorId must be specified. Other tool types must omit both properties.",
+          "oneOf": [
+            {
+              "enum": [
+                "a2a",
+                "azure_ai_search",
+                "azure_function",
+                "bing_grounding",
+                "browser_automation",
+                "capture_structured_outputs",
+                "openapi",
+                "function",
+                "file_search",
+                "computer_use_preview",
+                "web_search",
+                "mcp",
+                "code_interpreter",
+                "image_generation",
+                "local_shell",
+                "shell",
+                "custom",
+                "web_search_preview",
+                "apply_patch",
+                "a2a_preview",
+                "bing_custom_search_preview",
+                "browser_automation_preview",
+                "fabric_dataagent_preview",
+                "sharepoint_grounding_preview",
+                "memory_search_preview",
+                "work_iq_preview",
+                "fabric_iq_preview",
+                "toolbox_search_preview",
+                "web_iq_preview"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "ToolControls": {
+      "properties": {
+        "allowedTools": {
+          "description": "The tools explicitly allowed by the policy. Omission or an empty array specifies no explicitly allowed tools.",
+          "oneOf": [
+            {
+              "items": {
+                "$ref": "#/definitions/ToolControlEntry"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "defaultAction": {
+          "description": "The action applied when a tool is not listed explicitly. Only Deny is currently supported.",
+          "oneOf": [
+            {
+              "enum": [
+                "Deny"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
     "TrafficRoutingRule": {
       "properties": {
         "deploymentId": {
@@ -8052,6 +7810,48 @@
           ]
         }
       },
+      "type": "object"
+    },
+    "TrustedCertificateSource": {
+      "properties": {
+        "certificateBundleReferences": {
+          "description": "References to secrets containing one or more PEM-encoded CA certificates. Each secret name and version pair must be unique within the source, using case-insensitive comparison. The same secret name can be referenced with different versions.",
+          "oneOf": [
+            {
+              "items": {
+                "$ref": "#/definitions/CertificateBundleReference"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "resourceId": {
+          "description": "Azure resource ID of the Key Vault containing the referenced secrets. The account identity must have permission to read these secrets.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Type of resource containing the certificate bundles. Currently only AzureKeyVault is supported.",
+          "oneOf": [
+            {
+              "enum": [
+                "AzureKeyVault"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        }
+      },
+      "required": [
+        "certificateBundleReferences",
+        "resourceId",
+        "type"
+      ],
       "type": "object"
     },
     "UserAssignedIdentity": {
@@ -8538,53 +8338,6 @@
         "type": {
           "enum": [
             "connections"
-          ],
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "properties",
-        "apiVersion",
-        "type"
-      ],
-      "type": "object"
-    },
-    "accounts_costControls_childResource": {
-      "description": "costControls",
-      "properties": {
-        "apiVersion": {
-          "enum": [
-            "2026-09-15-preview"
-          ],
-          "type": "string"
-        },
-        "name": {
-          "description": "The resource name",
-          "oneOf": [
-            {
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$",
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "properties": {
-          "description": "The resource-specific properties for this resource.",
-          "oneOf": [
-            {
-              "$ref": "#/definitions/CostControlProperties"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "type": {
-          "enum": [
-            "costControls"
           ],
           "type": "string"
         }

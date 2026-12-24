@@ -292,32 +292,7 @@
     }
   },
   "definitions": {
-    "AzureVolumeProperties": {
-      "properties": {
-        "provisionedSize": {
-          "description": "Currently provisioned size of the volume, in bytes",
-          "oneOf": [
-            {
-              "minimum": 1048576,
-              "type": "integer"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "sourceVolumeGroupResourceId": {
-          "description": "Azure Resource ID of the source volume group to clone from.",
-          "type": "string"
-        },
-        "sourceVolumeResourceId": {
-          "description": "Azure resource ID of the source volume for cloning",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "LiftrBaseAddress": {
+    "Address": {
       "properties": {
         "addressLine1": {
           "description": "Address line 1",
@@ -353,13 +328,38 @@
       ],
       "type": "object"
     },
-    "LiftrBaseCompanyDetails": {
+    "AzureVolumeProperties": {
+      "properties": {
+        "provisionedSize": {
+          "description": "Currently provisioned size of the volume, in bytes",
+          "oneOf": [
+            {
+              "minimum": 1048576,
+              "type": "integer"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "sourceVolumeGroupResourceId": {
+          "description": "Azure Resource ID of the source volume group to clone from.",
+          "type": "string"
+        },
+        "sourceVolumeResourceId": {
+          "description": "Azure resource ID of the source volume for cloning",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CompanyDetails": {
       "properties": {
         "address": {
           "description": "Company address",
           "oneOf": [
             {
-              "$ref": "#/definitions/LiftrBaseAddress"
+              "$ref": "#/definitions/Address"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -376,13 +376,60 @@
       ],
       "type": "object"
     },
-    "LiftrBaseMarketplaceDetails": {
+    "ManagedServiceIdentity": {
+      "properties": {
+        "type": {
+          "description": "The type of managed identity assigned to this resource.",
+          "oneOf": [
+            {
+              "enum": [
+                "None",
+                "SystemAssigned",
+                "UserAssigned",
+                "SystemAssigned,UserAssigned"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "userAssignedIdentities": {
+          "description": "The identities assigned to this resource by the user.",
+          "oneOf": [
+            {
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "$ref": "#/definitions/UserAssignedIdentity"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "properties": {},
+              "type": "object"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "MarketplaceDetails": {
       "properties": {
         "offerDetails": {
           "description": "Offer details of the marketplace subscription",
           "oneOf": [
             {
-              "$ref": "#/definitions/LiftrBaseOfferDetails"
+              "$ref": "#/definitions/OfferDetails"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -412,7 +459,7 @@
       ],
       "type": "object"
     },
-    "LiftrBaseOfferDetails": {
+    "OfferDetails": {
       "properties": {
         "offerId": {
           "description": "Offer ID for the marketplace offer",
@@ -443,46 +490,6 @@
         "offerId",
         "planId",
         "publisherId"
-      ],
-      "type": "object"
-    },
-    "ManagedServiceIdentity": {
-      "properties": {
-        "type": {
-          "description": "Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed).",
-          "oneOf": [
-            {
-              "enum": [
-                "None",
-                "SystemAssigned",
-                "UserAssigned",
-                "SystemAssigned,UserAssigned"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "userAssignedIdentities": {
-          "description": "The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests.",
-          "oneOf": [
-            {
-              "additionalProperties": {
-                "$ref": "#/definitions/UserAssignedIdentity"
-              },
-              "properties": {},
-              "type": "object"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        }
-      },
-      "required": [
-        "type"
       ],
       "type": "object"
     },
@@ -526,13 +533,20 @@
       },
       "type": "object"
     },
+    "Record": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "properties": {},
+      "type": "object"
+    },
     "ReservationProperties": {
       "properties": {
         "marketplace": {
           "description": "Marketplace details",
           "oneOf": [
             {
-              "$ref": "#/definitions/LiftrBaseMarketplaceDetails"
+              "$ref": "#/definitions/MarketplaceDetails"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -598,16 +612,16 @@
       ],
       "type": "object"
     },
-    "TrackedResourceTags": {
+    "TypeSpec.Record": {
       "additionalProperties": {
-        "type": "string"
-      },
-      "properties": {},
-      "type": "object"
-    },
-    "UserAssignedIdentities": {
-      "additionalProperties": {
-        "$ref": "#/definitions/UserAssignedIdentity"
+        "oneOf": [
+          {
+            "$ref": "#/definitions/UserAssignedIdentity"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "properties": {},
       "type": "object"
@@ -622,7 +636,7 @@
           "description": "Company details",
           "oneOf": [
             {
-              "$ref": "#/definitions/LiftrBaseCompanyDetails"
+              "$ref": "#/definitions/CompanyDetails"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"

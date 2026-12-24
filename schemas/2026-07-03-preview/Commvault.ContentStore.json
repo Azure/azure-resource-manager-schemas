@@ -299,13 +299,51 @@
     }
   },
   "definitions": {
+    "AnonymousModel1": {
+      "properties": {
+        "matchType": {
+          "description": "match Type all or any",
+          "oneOf": [
+            {
+              "enum": [
+                "all",
+                "any"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "rules": {
+          "description": "rules to match",
+          "oneOf": [
+            {
+              "items": {
+                "$ref": "#/definitions/Rule"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        }
+      },
+      "required": [
+        "matchType",
+        "rules"
+      ],
+      "type": "object"
+    },
     "CloudAccountProperties": {
       "properties": {
         "marketplace": {
           "description": "Marketplace details of the resource.",
           "oneOf": [
             {
-              "$ref": "#/definitions/LiftrBaseMarketplaceDetails"
+              "$ref": "#/definitions/MarketplaceDetails"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -330,7 +368,7 @@
           "description": "Details of the user.",
           "oneOf": [
             {
-              "$ref": "#/definitions/LiftrBaseUserDetails"
+              "$ref": "#/definitions/UserDetails"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -425,13 +463,60 @@
       },
       "type": "object"
     },
-    "LiftrBaseMarketplaceDetails": {
+    "ManagedServiceIdentity": {
+      "properties": {
+        "type": {
+          "description": "The type of managed identity assigned to this resource.",
+          "oneOf": [
+            {
+              "enum": [
+                "None",
+                "SystemAssigned",
+                "UserAssigned",
+                "SystemAssigned,UserAssigned"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "userAssignedIdentities": {
+          "description": "The identities assigned to this resource by the user.",
+          "oneOf": [
+            {
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "$ref": "#/definitions/UserAssignedIdentity"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "properties": {},
+              "type": "object"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "MarketplaceDetails": {
       "properties": {
         "offerDetails": {
           "description": "Offer details for the marketplace that is selected by the user",
           "oneOf": [
             {
-              "$ref": "#/definitions/LiftrBaseOfferDetails"
+              "$ref": "#/definitions/OfferDetails"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -452,7 +537,7 @@
       ],
       "type": "object"
     },
-    "LiftrBaseOfferDetails": {
+    "OfferDetails": {
       "properties": {
         "offerId": {
           "description": "Offer Id for the marketplace offer",
@@ -482,79 +567,6 @@
       "required": [
         "offerId",
         "publisherId"
-      ],
-      "type": "object"
-    },
-    "LiftrBaseUserDetails": {
-      "properties": {
-        "emailAddress": {
-          "description": "Email address of the user",
-          "oneOf": [
-            {
-              "pattern": "^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}$",
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "firstName": {
-          "description": "First name of the user",
-          "type": "string"
-        },
-        "lastName": {
-          "description": "Last name of the user",
-          "type": "string"
-        },
-        "phoneNumber": {
-          "description": "User's phone number",
-          "type": "string"
-        },
-        "upn": {
-          "description": "User's principal name",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "ManagedServiceIdentity": {
-      "properties": {
-        "type": {
-          "description": "Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed).",
-          "oneOf": [
-            {
-              "enum": [
-                "None",
-                "SystemAssigned",
-                "UserAssigned",
-                "SystemAssigned,UserAssigned"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "userAssignedIdentities": {
-          "description": "The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests.",
-          "oneOf": [
-            {
-              "additionalProperties": {
-                "$ref": "#/definitions/UserAssignedIdentity"
-              },
-              "properties": {},
-              "type": "object"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        }
-      },
-      "required": [
-        "type"
       ],
       "type": "object"
     },
@@ -678,7 +690,7 @@
           "description": "Rules to match resources",
           "oneOf": [
             {
-              "$ref": "#/definitions/ProtectionGroupResourcesMatchRules"
+              "$ref": "#/definitions/AnonymousModel1"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -688,42 +700,11 @@
       },
       "type": "object"
     },
-    "ProtectionGroupResourcesMatchRules": {
-      "properties": {
-        "matchType": {
-          "description": "match Type all or any",
-          "oneOf": [
-            {
-              "enum": [
-                "all",
-                "any"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "rules": {
-          "description": "rules to match",
-          "oneOf": [
-            {
-              "items": {
-                "$ref": "#/definitions/Rule"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        }
+    "Record": {
+      "additionalProperties": {
+        "type": "string"
       },
-      "required": [
-        "matchType",
-        "rules"
-      ],
+      "properties": {},
       "type": "object"
     },
     "Retention": {
@@ -1175,22 +1156,55 @@
       ],
       "type": "object"
     },
-    "TrackedResourceTags": {
+    "TypeSpec.Record": {
       "additionalProperties": {
-        "type": "string"
-      },
-      "properties": {},
-      "type": "object"
-    },
-    "UserAssignedIdentities": {
-      "additionalProperties": {
-        "$ref": "#/definitions/UserAssignedIdentity"
+        "oneOf": [
+          {
+            "$ref": "#/definitions/UserAssignedIdentity"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "properties": {},
       "type": "object"
     },
     "UserAssignedIdentity": {
       "properties": {},
+      "type": "object"
+    },
+    "UserDetails": {
+      "properties": {
+        "emailAddress": {
+          "description": "Email address of the user",
+          "oneOf": [
+            {
+              "pattern": "^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}$",
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "firstName": {
+          "description": "First name of the user",
+          "type": "string"
+        },
+        "lastName": {
+          "description": "Last name of the user",
+          "type": "string"
+        },
+        "phoneNumber": {
+          "description": "User's phone number",
+          "type": "string"
+        },
+        "upn": {
+          "description": "User's principal name",
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "cloudAccounts_plans_childResource": {

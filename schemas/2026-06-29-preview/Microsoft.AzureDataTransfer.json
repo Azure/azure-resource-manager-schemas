@@ -517,6 +517,50 @@
     }
   },
   "definitions": {
+    "AnonymousModel1": {
+      "properties": {
+        "caseSensitivity": {
+          "description": "Specifies the text matching conditions based on casing. For more detail please refer to the Casing model.",
+          "oneOf": [
+            {
+              "enum": [
+                "Insensitive",
+                "Sensitive"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "matchType": {
+          "description": "Specifies the text matching condition for text comparison. For more detail please refer to the MatchType model.",
+          "oneOf": [
+            {
+              "enum": [
+                "Partial",
+                "Complete"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "text": {
+          "description": "The word or phrase to match against replicated content. A phrase with spaces will be considered a single substring.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "caseSensitivity",
+        "matchType",
+        "text"
+      ],
+      "type": "object"
+    },
     "AntivirusRuleset": {
       "properties": {
         "avSolutions": {
@@ -1381,7 +1425,7 @@
     "ManagedServiceIdentity": {
       "properties": {
         "type": {
-          "description": "Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed).",
+          "description": "The type of managed identity assigned to this resource.",
           "oneOf": [
             {
               "enum": [
@@ -1398,11 +1442,18 @@
           ]
         },
         "userAssignedIdentities": {
-          "description": "The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests.",
+          "description": "The identities assigned to this resource by the user.",
           "oneOf": [
             {
               "additionalProperties": {
-                "$ref": "#/definitions/UserAssignedIdentity"
+                "oneOf": [
+                  {
+                    "$ref": "#/definitions/UserAssignedIdentity"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "properties": {},
               "type": "object"
@@ -1416,13 +1467,6 @@
       "required": [
         "type"
       ],
-      "type": "object"
-    },
-    "ManagedServiceIdentityUserAssignedIdentities": {
-      "additionalProperties": {
-        "$ref": "#/definitions/UserAssignedIdentity"
-      },
-      "properties": {},
       "type": "object"
     },
     "MessagingOptions": {
@@ -1764,6 +1808,13 @@
       ],
       "type": "object"
     },
+    "Record": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "properties": {},
+      "type": "object"
+    },
     "RemoteEndpointSettings": {
       "properties": {
         "authentication": {
@@ -1966,50 +2017,6 @@
       },
       "type": "object"
     },
-    "TextMatch": {
-      "properties": {
-        "caseSensitivity": {
-          "description": "Specifies the text matching conditions based on casing. For more detail please refer to the Casing model.",
-          "oneOf": [
-            {
-              "enum": [
-                "Insensitive",
-                "Sensitive"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "matchType": {
-          "description": "Specifies the text matching condition for text comparison. For more detail please refer to the MatchType model.",
-          "oneOf": [
-            {
-              "enum": [
-                "Partial",
-                "Complete"
-              ],
-              "type": "string"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        },
-        "text": {
-          "description": "The word or phrase to match against replicated content. A phrase with spaces will be considered a single substring.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "caseSensitivity",
-        "matchType",
-        "text"
-      ],
-      "type": "object"
-    },
     "TextMatchingRuleset": {
       "properties": {
         "deny": {
@@ -2017,7 +2024,7 @@
           "oneOf": [
             {
               "items": {
-                "$ref": "#/definitions/TextMatch"
+                "$ref": "#/definitions/AnonymousModel1"
               },
               "type": "array"
             },
@@ -2029,9 +2036,16 @@
       },
       "type": "object"
     },
-    "TrackedResourceTags": {
+    "TypeSpec.Record": {
       "additionalProperties": {
-        "type": "string"
+        "oneOf": [
+          {
+            "$ref": "#/definitions/UserAssignedIdentity"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "properties": {},
       "type": "object"

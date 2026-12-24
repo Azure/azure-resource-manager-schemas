@@ -860,13 +860,6 @@
       ],
       "type": "object"
     },
-    "BrokerAuthenticatorMethodCustomHeaders": {
-      "additionalProperties": {
-        "type": "string"
-      },
-      "properties": {},
-      "type": "object"
-    },
     "BrokerAuthenticatorMethods": {
       "properties": {
         "customSettings": {
@@ -971,17 +964,31 @@
       "type": "object"
     },
     "BrokerAuthenticatorMethodX509Attributes": {
-      "additionalProperties": {
-        "type": "string"
+      "properties": {
+        "attributes": {
+          "description": "Attributes object.",
+          "oneOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "properties": {},
+              "type": "object"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        },
+        "subject": {
+          "description": "Subject of the X509 attribute.",
+          "type": "string"
+        }
       },
-      "properties": {},
-      "type": "object"
-    },
-    "BrokerAuthenticatorMethodX509AuthorizationAttributes": {
-      "additionalProperties": {
-        "$ref": "#/definitions/BrokerAuthenticatorMethodX509Attributes"
-      },
-      "properties": {},
+      "required": [
+        "attributes",
+        "subject"
+      ],
       "type": "object"
     },
     "BrokerAuthorizationProperties": {
@@ -2001,12 +2008,21 @@
           "description": "Mode of Authentication.",
           "oneOf": [
             {
-              "enum": [
-                "SystemAssignedManagedIdentity",
-                "UserAssignedManagedIdentity",
-                "AccessToken"
-              ],
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "SystemAssignedManagedIdentity",
+                    "UserAssignedManagedIdentity"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "AccessToken"
+                  ],
+                  "type": "string"
+                }
+              ]
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -2310,14 +2326,33 @@
           "description": "Mode of Authentication.",
           "oneOf": [
             {
-              "enum": [
-                "SystemAssignedManagedIdentity",
-                "UserAssignedManagedIdentity",
-                "Sasl",
-                "X509Certificate",
-                "Anonymous"
-              ],
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "SystemAssignedManagedIdentity",
+                    "UserAssignedManagedIdentity"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "Sasl"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "X509Certificate"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "Anonymous"
+                  ],
+                  "type": "string"
+                }
+              ]
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -2581,14 +2616,33 @@
           "description": "Mode of Authentication.",
           "oneOf": [
             {
-              "enum": [
-                "SystemAssignedManagedIdentity",
-                "UserAssignedManagedIdentity",
-                "ServiceAccountToken",
-                "X509Certificate",
-                "Anonymous"
-              ],
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "SystemAssignedManagedIdentity",
+                    "UserAssignedManagedIdentity"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "ServiceAccountToken"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "X509Certificate"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "Anonymous"
+                  ],
+                  "type": "string"
+                }
+              ]
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -3095,17 +3149,6 @@
       },
       "type": "object"
     },
-    "InstanceFeatureSettings": {
-      "additionalProperties": {
-        "enum": [
-          "Enabled",
-          "Disabled"
-        ],
-        "type": "string"
-      },
-      "properties": {},
-      "type": "object"
-    },
     "InstanceProperties": {
       "properties": {
         "description": {
@@ -3142,13 +3185,6 @@
       "required": [
         "schemaRegistryRef"
       ],
-      "type": "object"
-    },
-    "InstancePropertiesFeatures": {
-      "additionalProperties": {
-        "$ref": "#/definitions/InstanceFeature"
-      },
-      "properties": {},
       "type": "object"
     },
     "KubernetesReference": {
@@ -3268,7 +3304,7 @@
     "ManagedServiceIdentity": {
       "properties": {
         "type": {
-          "description": "Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed).",
+          "description": "The type of managed identity assigned to this resource.",
           "oneOf": [
             {
               "enum": [
@@ -3285,11 +3321,18 @@
           ]
         },
         "userAssignedIdentities": {
-          "description": "The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests.",
+          "description": "The identities assigned to this resource by the user.",
           "oneOf": [
             {
               "additionalProperties": {
-                "$ref": "#/definitions/UserAssignedIdentity"
+                "oneOf": [
+                  {
+                    "$ref": "#/definitions/UserAssignedIdentity"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "properties": {},
               "type": "object"
@@ -3374,13 +3417,6 @@
       },
       "type": "object"
     },
-    "PrincipalDefinitionAttributesItem": {
-      "additionalProperties": {
-        "type": "string"
-      },
-      "properties": {},
-      "type": "object"
-    },
     "ProfileDiagnostics": {
       "properties": {
         "logs": {
@@ -3406,6 +3442,13 @@
           ]
         }
       },
+      "type": "object"
+    },
+    "Record": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "properties": {},
       "type": "object"
     },
     "SanForCert": {
@@ -3750,16 +3793,41 @@
       },
       "type": "object"
     },
-    "TrackedResourceTags": {
+    "TypeSpec.Record": {
       "additionalProperties": {
+        "$ref": "#/definitions/InstanceFeature"
+      },
+      "properties": {},
+      "type": "object"
+    },
+    "TypeSpec.Record2": {
+      "additionalProperties": {
+        "enum": [
+          "Enabled",
+          "Disabled"
+        ],
         "type": "string"
       },
       "properties": {},
       "type": "object"
     },
-    "UserAssignedIdentities": {
+    "TypeSpec.Record3": {
       "additionalProperties": {
-        "$ref": "#/definitions/UserAssignedIdentity"
+        "oneOf": [
+          {
+            "$ref": "#/definitions/UserAssignedIdentity"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "properties": {},
+      "type": "object"
+    },
+    "TypeSpec.Record4": {
+      "additionalProperties": {
+        "$ref": "#/definitions/BrokerAuthenticatorMethodX509Attributes"
       },
       "properties": {},
       "type": "object"
@@ -3801,20 +3869,6 @@
           ]
         }
       },
-      "type": "object"
-    },
-    "VolumeClaimResourceRequirementsLimits": {
-      "additionalProperties": {
-        "type": "string"
-      },
-      "properties": {},
-      "type": "object"
-    },
-    "VolumeClaimResourceRequirementsRequests": {
-      "additionalProperties": {
-        "type": "string"
-      },
-      "properties": {},
       "type": "object"
     },
     "VolumeClaimSpec": {
@@ -3968,13 +4022,6 @@
         "key",
         "operator"
       ],
-      "type": "object"
-    },
-    "VolumeClaimSpecSelectorMatchLabels": {
-      "additionalProperties": {
-        "type": "string"
-      },
-      "properties": {},
       "type": "object"
     },
     "X509ManualCertificate": {

@@ -3977,7 +3977,7 @@
           "description": "Static Route - route policy.",
           "oneOf": [
             {
-              "$ref": "#/definitions/StaticRoutePolicy"
+              "$ref": "#/definitions/StaticRouteRoutePolicy"
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -4097,7 +4097,7 @@
     "ManagedServiceIdentity": {
       "properties": {
         "type": {
-          "description": "Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed).",
+          "description": "The type of managed identity assigned to this resource.",
           "oneOf": [
             {
               "enum": [
@@ -4114,11 +4114,18 @@
           ]
         },
         "userAssignedIdentities": {
-          "description": "The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests.",
+          "description": "The identities assigned to this resource by the user.",
           "oneOf": [
             {
               "additionalProperties": {
-                "$ref": "#/definitions/UserAssignedIdentity"
+                "oneOf": [
+                  {
+                    "$ref": "#/definitions/UserAssignedIdentity"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "properties": {},
               "type": "object"
@@ -5025,7 +5032,23 @@
           "description": "Polling interval in seconds.",
           "oneOf": [
             {
-              "type": "integer"
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
             },
             {
               "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
@@ -5576,6 +5599,13 @@
       },
       "type": "object"
     },
+    "Record": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "properties": {},
+      "type": "object"
+    },
     "RoutePolicyProperties": {
       "properties": {
         "addressFamilyType": {
@@ -6038,22 +6068,6 @@
       },
       "type": "object"
     },
-    "StaticRoutePolicy": {
-      "properties": {
-        "exportRoutePolicy": {
-          "description": "Array of ARM Resource ID of the RoutePolicies.",
-          "oneOf": [
-            {
-              "$ref": "#/definitions/L3ExportRoutePolicy"
-            },
-            {
-              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
-            }
-          ]
-        }
-      },
-      "type": "object"
-    },
     "StaticRouteProperties": {
       "properties": {
         "nextHop": {
@@ -6087,6 +6101,22 @@
         "nextHop",
         "prefix"
       ],
+      "type": "object"
+    },
+    "StaticRouteRoutePolicy": {
+      "properties": {
+        "exportRoutePolicy": {
+          "description": "Array of ARM Resource ID of the RoutePolicies.",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/L3ExportRoutePolicy"
+            },
+            {
+              "$ref": "https://schema.management.azure.com/schemas/common/definitions.json#/definitions/expression"
+            }
+          ]
+        }
+      },
       "type": "object"
     },
     "StationConnectionProperties": {
@@ -6216,9 +6246,16 @@
       ],
       "type": "object"
     },
-    "TrackedResourceTags": {
+    "TypeSpec.Record": {
       "additionalProperties": {
-        "type": "string"
+        "oneOf": [
+          {
+            "$ref": "#/definitions/UserAssignedIdentity"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "properties": {},
       "type": "object"
@@ -6256,13 +6293,6 @@
           ]
         }
       },
-      "type": "object"
-    },
-    "UserAssignedIdentities": {
-      "additionalProperties": {
-        "$ref": "#/definitions/UserAssignedIdentity"
-      },
-      "properties": {},
       "type": "object"
     },
     "UserAssignedIdentity": {
